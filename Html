@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>n8n Beginner Course</title>
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      min-height: 100vh;
+      color: #e2e8f0;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%);
+      border-bottom: 1px solid #2d3748;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-logo { fontSize: 28px; }
+    .header-title { fontWeight: 700; font-size: 18px; color: #f97316; }
+    .header-subtitle { font-size: 12px; color: #718096; }
+    .progress-container { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .progress-text { font-size: 13px; color: #718096; }
+    .progress-bar-bg { width: 100px; height: 6px; background: #2d3748; borderRadius: 99px; overflow: hidden; }
+    .progress-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f97316, #fb923c); border-radius: 99px; transition: width 0.4s ease; }
+
+    /* Layout Container */
+    .main-container { display: flex; height: calc(100vh - 65px); }
+
+    /* Sidebar */
+    .sidebar { width: 220px; background: #141720; border-right: 1px solid #2d3748; overflow-y: auto; flex-shrink: 0; }
+    .chapter-btn {
+      width: 100%; text-align: left; padding: 12px 16px; border: none; cursor: pointer;
+      background: transparent; border-left: 3px solid transparent; transition: all 0.2s; color: inherit;
+    }
+    .chapter-btn.active { background: #1e2330; border-left-color: #f97316; }
+    .chapter-emoji { font-size: 16px; margin-bottom: 2px; }
+    .chapter-text { font-size: 12px; font-weight: 600; color: #a0aec0; line-height: 1.3; }
+    .chapter-btn.active .chapter-text { color: #f97316; }
+    
+    .section-links-container { background: #0f1117; padding-left: 16px; display: none; }
+    .section-links-container.active { display: block; }
+    .sidebar-section-btn {
+      width: 100%; text-align: left; padding: 8px 12px; border: none; cursor: pointer;
+      background: transparent; border-radius: 6px; margin-bottom: 2px; color: inherit;
+    }
+    .sidebar-section-btn.active { background: #1a2035; }
+    .sidebar-section-text { font-size: 11px; color: #718096; line-height: 1.4; }
+    .sidebar-section-btn.active .sidebar-section-text { color: #fb923c; }
+
+    /* Main Content Area */
+    .content-area { flex: 1; overflow-y: auto; padding: 32px; }
+    .content-wrapper { max-width: 720px; margin: 0 auto; }
+
+    /* Content Detail Elements */
+    .chapter-badge-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .chapter-badge { background: #f97316; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; text-transform: uppercase; }
+    .chapter-subtitle-text { color: #718096; font-size: 13px; }
+    .main-title { font-size: 32px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(90deg, #f97316, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    
+    /* Section Pills */
+    .pill-box { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 32px; }
+    .pill-btn {
+      padding: 4px 12px; border-radius: 99px; border: 1px solid #2d3748;
+      background: transparent; color: #718096; font-size: 12px; cursor: pointer; font-weight: 500;
+    }
+    .pill-btn.active { border-color: #f97316; background: rgba(249,115,22,0.15); color: #f97316; }
+
+    /* Content Display Card */
+    .content-card { background: #141720; border: 1px solid #2d3748; border-radius: 16px; padding: 28px; margin-bottom: 20px; }
+    .content-heading { font-size: 22px; font-weight: 700; margin-bottom: 20px; color: #f1f5f9; }
+    .content-body { white-space: pre-wrap; line-height: 1.9; color: #cbd5e0; font-size: 15px; }
+
+    /* Accordion / Examples */
+    .example-container { background: #0d1526; border: 1px solid rgba(37, 99, 235, 0.27); border-radius: 12px; overflow: hidden; margin-bottom: 28px; }
+    .example-header-btn {
+      width: 100%; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+      background: none; border: none; cursor: pointer; color: #60a5fa; font-weight: 600; font-size: 14px;
+    }
+    .example-arrow { font-size: 18px; transition: transform 0.2s; }
+    .example-arrow.open { transform: rotate(180deg); }
+    .example-content { display: none; padding: 0 20px 20px; border-top: 1px solid rgba(37, 99, 235, 0.2); }
+    .example-content.open { display: block; }
+    .example-pre {
+      white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 13px;
+      color: #93c5fd; line-height: 1.8; margin-top: 16px; background: #0a0f1e;
+      padding: 16px; border-radius: 8px; border: 1px solid #1e3a5f;
+    }
+
+    /* Footer Nav Controls */
+    .nav-row { display: flex; justify-content: space-between; align-items: center; }
+    .nav-btn {
+      padding: 10px 24px; border-radius: 8px; border: 1px solid #2d3748;
+      background: #1e2330; color: #e2e8f0; cursor: pointer; font-weight: 600; font-size: 14px;
+    }
+    .nav-btn:disabled { background: transparent; color: #4a5568; cursor: not-allowed; }
+    .next-btn { border: none; background: linear-gradient(90deg, #ea580c, #f97316); color: #fff; }
+    .next-btn:disabled { background: #2d3748; color: #4a5568; }
+    .nav-indicator { font-size: 13px; color: #718096; }
+
+    /* Completion Screen Banner */
+    .completion-banner {
+      margin-top: 24px; padding: 24px; background: linear-gradient(135deg, #14271a, #0f1117);
+      border: 1px solid rgba(22, 163, 74, 0.33); border-radius: 12px; text-align: center; display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-logo">⚡</div>
+    <div>
+      <div class="header-title">n8n Beginner Course</div>
+      <div class="header-subtitle">Complete Guide · 8 Chapters</div>
+    </div>
+    <div class="progress-container">
+      <div class="progress-text" id="progressText">0% done</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <div class="sidebar" id="sidebarContainer"></div>
+
+    <div class="content-area">
+      <div class="content-wrapper">
+        
+        <div class="chapter-badge-row">
+          <span class="chapter-badge" id="chapterBadge">CHAPTER 1</span>
+          <span class="chapter-subtitle-text" id="chapterSubtitle">Subtitle</span>
+        </div>
+
+        <h1 class="main-title" id="mainTitle">🌱 Title</h1>
+
+        <div class="pill-box" id="pillBox"></div>
+
+        <div class="content-card">
+          <h2 class="content-heading" id="contentHeading">📌 Heading</h2>
+          <div class="content-body" id="contentBody">Content body goes here...</div>
+        </div>
+
+        <div class="example-container">
+          <button class="example-header-btn" id="exampleToggleBtn">
+            <span id="exampleTitle">💡 Example Title</span>
+            <span class="example-arrow" id="exampleArrow">▾</span>
+          </button>
+          <div class="example-content" id="exampleContent">
+            <pre class="example-pre" id="examplePre">Example parameters configurations...</pre>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="nav-btn" id="prevBtn">← Previous</button>
+          <div class="nav-indicator" id="navIndicator">Section 1 of 1</div>
+          <button class="nav-btn next-btn" id="nextBtn">Next →</button>
+        </div>
+
+        <div class="completion-banner" id="completionBanner">
+          <div style="font-size: 40px; margin-bottom: 12px;">🎓</div>
+          <div style="font-weight: 700; font-size: 20px; color: #4ade80; margin-bottom: 8px;">Course Complete!</div>
+          <div style="color: #86efac; font-size: 14px;">You now know the fundamentals of n8n. Go build something awesome!</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Pure structured static syllabus state mirror array mapping
+    const chapters = [
+      {
+        id: 1,
+        emoji: "🌱",
+        title: "What is n8n?",
+        subtitle: "Your first step into automation",
+        sections: [
+          {
+            heading: "Think of n8n like a Smart Robot Assistant",
+            content: `Imagine you work in an office. Every day you:\n1. Get an email with a new order\n2. Copy the order details into a spreadsheet\n3. Send a Slack message to your team\n4. Add the customer to your CRM\n\nYou do this 50 times a day. That's boring and wastes time!\n\nn8n is a tool that does ALL of this automatically for you — without any manual work.`,
+            example: {
+              title: "Real-world analogy",
+              text: "n8n = IFTTT (If This Then That) but with superpowers. It connects apps and automates tasks by building 'workflows'.",
+            },
+          },
+          {
+            heading: "What can n8n do?",
+            content: `n8n can:\n• Connect 400+ apps (Gmail, Slack, Google Sheets, WhatsApp, GitHub, Notion...)\n• Run automations on a schedule (every hour, every Monday, etc.)\n• Listen for events (new email, new form submission, webhook trigger...)\n• Process and transform data\n• Make decisions (if customer is VIP → send special email)`,
+            example: {
+              title: "Example automation",
+              text: "When someone fills a Google Form → Save data to Google Sheets → Send them a welcome email → Notify your team on Slack. All without you touching anything!",
+            },
+          },
+          {
+            heading: "n8n vs Other Tools",
+            content: `n8n is special because:\n✅ Open Source — you can host it yourself (free!)\n✅ Visual editor — drag and drop, no coding needed\n✅ Code friendly — you CAN add JavaScript if you want\n✅ Very powerful — handles complex logic easily\n✅ Self-hostable — your data stays private`,
+            example: {
+              title: "Compared to alternatives",
+              text: "Zapier and Make.com are similar but cost money and have limits. n8n is free to self-host and has no workflow limits!",
+            },
+          },
+        ],
+      },
+      {
+        id: 2,
+        emoji: "🧩",
+        title: "Core Concepts",
+        subtitle: "The building blocks of n8n",
+        sections: [
+          {
+            heading: "Workflows — The Big Picture",
+            content: `A Workflow is the entire automation recipe from start to finish.\n\nThink of it like a flowchart:\n[Start] → [Step 1] → [Step 2] → [Step 3] → [End]\n\nEvery workflow has:\n• A TRIGGER (what starts it)\n• NODES (the steps/actions)\n• CONNECTIONS (arrows linking nodes)`,
+            example: {
+              title: "Workflow example",
+              text: "Workflow: 'New Customer Onboarding'\n[Form Submitted] → [Save to DB] → [Send Email] → [Add to CRM] → [Notify Team]",
+            },
+          },
+          {
+            heading: "Nodes — The Lego Blocks",
+            content: `A Node is a single step in your workflow. Each node does ONE specific thing.\n\nTypes of Nodes:\n🟠 Trigger Nodes — Start the workflow (e.g., 'New email received')\n🔵 Action Nodes — Do something (e.g., 'Send a Slack message')\n🟣 Logic Nodes — Make decisions (e.g., 'If/Else', 'Loop')\n🟢 Data Nodes — Transform data (e.g., 'Set', 'Merge', 'Split')`,
+            example: {
+              title: "Node example",
+              text: "The 'Gmail' node can either TRIGGER (when new email arrives) or ACTION (send an email). Same app, different jobs!",
+            },
+          },
+          {
+            heading: "Triggers — What Starts Everything",
+            content: `A Trigger is the event that kicks off your workflow. Without a trigger, nothing runs!\n\nCommon triggers:\n⏰ Schedule Trigger — runs every X minutes/hours/days\n🌐 Webhook Trigger — runs when something calls a URL\n📧 Email Trigger — runs when email arrives\n📋 Form Trigger — runs when someone submits a form\n🔄 Manual Trigger — you press 'Run' yourself`,
+            example: {
+              title: "Trigger example",
+              text: "Schedule Trigger: 'Run every day at 9am' → Fetch weather → Send morning briefing to your WhatsApp!",
+            },
+          },
+          {
+            heading: "Connections — The Arrows",
+            content: `Connections are the arrows that link nodes together. They carry DATA from one node to the next.\n\nWhen Node A finishes → its output flows through the arrow → into Node B as input.\n\nThis is called the DATA FLOW and it's the heart of n8n!`,
+            example: {
+              title: "Data flow example",
+              text: "[Google Form] gives you: { name: 'Pratyush', email: 'p@mail.com' }\n→ flows into [Gmail node] which uses that data to send: 'Hello Pratyush, welcome!'",
+            },
+          },
+        ],
+      },
+      {
+        id: 3,
+        emoji: "📦",
+        title: "Understanding Data",
+        subtitle: "How n8n passes information between nodes",
+        sections: [
+          {
+            heading: "Items — The Data Packets",
+            content: `In n8n, all data travels as 'Items'. An item is just a piece of data wrapped in a standard format.\n\nEach item looks like this:\n{\n  "json": {\n    "name": "Pratyush",\n    "email": "pratyush@gmail.com",\n    "age": 25\n  }\n}\n\nThe 'json' part holds the actual data. n8n passes a LIST of items between nodes.`,
+            example: {
+              title: "Multiple items",
+              text: "If you fetch 3 rows from Google Sheets, n8n creates 3 items — one per row. The next node processes each item one by one!",
+            },
+          },
+          {
+            heading: "Referencing Data with Expressions",
+            content: `You can use data from previous nodes using double curly braces: {{ }}\n\nThis is called an Expression.\n\nSyntax: {{ $json.fieldName }}\n\nExamples:\n• {{ $json.email }} → gets the email field\n• {{ $json.name.toUpperCase() }} → makes name UPPERCASE\n• {{ $now }} → current timestamp\n• {{ $node[\"Gmail\"].json.subject }} → data from a specific node`,
+            example: {
+              title: "Expression in action",
+              text: "In a 'Send Email' node:\nTo: {{ $json.email }}\nSubject: Welcome {{ $json.name }}!\nBody: Hi {{ $json.name }}, your order #{{ $json.orderId }} is confirmed!",
+            },
+          },
+          {
+            heading: "The Item Loop — Automatic!",
+            content: `Here's something magical about n8n:\n\nIf 10 items come into a node, n8n AUTOMATICALLY runs that node 10 times — once per item!\n\nYou don't need to write a loop. n8n does it for you.`,
+            example: {
+              title: "Auto-loop example",
+              text: "Google Sheets returns 100 customer rows → Gmail node automatically sends 100 individual emails, one to each customer. Zero extra setup!",
+            },
+          },
+        ],
+      },
+      {
+        id: 4,
+        emoji: "🔧",
+        title: "Essential Nodes",
+        subtitle: "Nodes you'll use in almost every workflow",
+        sections: [
+          {
+            heading: "HTTP Request — Talk to Any API",
+            content: `The HTTP Request node is the Swiss Army knife of n8n. It can talk to ANY website or API on the internet.\n\nSettings:\n• Method: GET (fetch data), POST (send data), PUT, DELETE\n• URL: the web address to call\n• Headers: extra info like API keys\n• Body: data to send (for POST requests)`,
+            example: {
+              title: "HTTP Request example",
+              text: "Get current weather:\nMethod: GET\nURL: https://api.openweathermap.org/data/2.5/weather?q=Bengaluru&appid=YOUR_KEY\n\nResponse: { temp: 28, description: 'Partly cloudy' }",
+            },
+          },
+          {
+            heading: "Set Node — Create & Modify Data",
+            content: `The Set node lets you create new fields or overwrite existing ones.\n\nUse it to:\n• Rename fields (fullName → name)\n• Create calculated fields\n• Combine multiple fields\n• Prepare data before sending elsewhere`,
+            example: {
+              title: "Set node example",
+              text: "Input: { firstName: 'Pratyush', lastName: 'Kumar' }\n\nSet Node: fullName = {{ $json.firstName }} {{ $json.lastName }}\n\nOutput: { firstName: 'Pratyush', lastName: 'Kumar', fullName: 'Pratyush Kumar' }",
+            },
+          },
+          {
+            heading: "IF Node — Make Decisions",
+            content: `The IF node splits your workflow into two paths:\n• TRUE path — condition matched\n• FALSE path — condition didn't match\n\nConditions you can check:\n• Equal to / Not equal to\n• Greater than / Less than\n• Contains text\n• Is empty / Is not empty`,
+            example: {
+              title: "IF node example",
+              text: "Condition: {{ $json.orderAmount }} > 1000\n\nTRUE → Send VIP thank-you email with discount\nFALSE → Send standard order confirmation",
+            },
+          },
+          {
+            heading: "Code Node — Write JavaScript",
+            content: `When built-in nodes aren't enough, the Code node lets you write JavaScript!\n\nYou write code that:\n• Receives 'items' as input\n• Processes them however you want\n• Returns modified 'items' as output`,
+            example: {
+              title: "Code node example",
+              text: "// Add a discount for orders over ₹500\nfor (const item of $input.all()) {\n  if (item.json.amount > 500) {\n    item.json.discount = '10%';\n  } else {\n    item.json.discount = '0%';\n  }\n}\nreturn $input.all();",
+            },
+          },
+          {
+            heading: "Merge Node — Combine Data",
+            content: `The Merge node combines data from TWO different branches of your workflow.\n\nModes:\n• Append — just stack all items together\n• Merge by Field — like a database JOIN (match by ID)\n• Combine — zip items positionally`,
+            example: {
+              title: "Merge example",
+              text: "Branch 1: Customer info from CRM\nBranch 2: Order info from database\n\nMerge by Field (customerId) → One item with ALL customer + order details combined!",
+            },
+          },
+        ],
+      },
+      {
+        id: 5,
+        emoji: "⚡",
+        title: "Your First Workflow",
+        subtitle: "Step-by-step: Build a real automation",
+        sections: [
+          {
+            heading: "Project: Weather Alert Bot",
+            content: `We'll build a workflow that:\n1. Runs every morning at 8am\n2. Fetches weather for Bengaluru\n3. If temperature > 35°C → sends a 'Stay hydrated!' alert email\n4. Otherwise → sends a normal morning briefing\n\nThis covers: Trigger, HTTP Request, IF node, Email node!`,
+            example: {
+              title: "Workflow map",
+              text: "⏰ Schedule (8am daily)\n    ↓\n🌐 HTTP Request (get weather)\n    ↓\n🔀 IF (temp > 35?)\n   ↙         \n📧 Hot Alert   📧 Normal Email",
+            },
+          },
+          {
+            heading: "Step 1: Add Schedule Trigger",
+            content: `1. Open n8n → New Workflow\n2. Click '+' to add first node\n3. Search 'Schedule Trigger'\n4. Set: Every Day at 08:00\n\nThis node will automatically run the workflow every morning.\n\nClick 'Test step' to manually trigger it once and see it work!`,
+            example: {
+              title: "Schedule settings",
+              text: "Trigger: Every Day\nHour: 8\nMinute: 0\n\nOutput: { 'triggerTime': '2026-06-15T08:00:00' }",
+            },
+          },
+          {
+            heading: "Step 2: Fetch Weather Data",
+            content: `1. Add 'HTTP Request' node after Schedule\n2. Method: GET\n3. URL: https://wttr.in/Bengaluru?format=j1\n   (This is a free weather API, no key needed!)\n4. Click 'Test step'\n\nYou'll see JSON weather data appear in the output panel. Look for 'temp_C' field!`,
+            example: {
+              title: "Weather API response",
+              text: "{\n  'current_condition': [{\n    'temp_C': '32',\n    'weatherDesc': [{ 'value': 'Partly cloudy' }]\n  }]\n}",
+            },
+          },
+          {
+            heading: "Step 3: Add IF Decision",
+            content: `1. Add 'IF' node\n2. Condition:\n   • Value 1: {{ $json.current_condition[0].temp_C }}\n   • Operation: Greater Than\n   • Value 2: 35\n\nNow run it! You'll see data flow to either TRUE or FALSE output based on today's temperature.`,
+            example: {
+              title: "IF result",
+              text: "If temp is 38°C → data goes to TRUE branch\nIf temp is 30°C → data goes to FALSE branch\n\nThe IF node is the decision-maker of your workflow!",
+            },
+          },
+          {
+            heading: "Step 4: Connect Email Nodes",
+            content: `For each branch (TRUE and FALSE), add a Gmail or SMTP node:\n\nTRUE branch email:\n• Subject: '🔥 Stay Hydrated! It's {{ $json.current_condition[0].temp_C }}°C today'\n• Body: 'Very hot day! Drink plenty of water and avoid going out midday.'\n\nFALSE branch email:\n• Subject: '☀️ Morning Briefing - {{ $json.current_condition[0].temp_C }}°C'\n• Body: 'Good morning! Weather is pleasant today. Have a great day!'\n\nActivate the workflow and you're done! ✅`,
+            example: {
+              title: "Congrats!",
+              text: "You just built your first real n8n automation! 🎉\n\nEvery morning at 8am, you'll get a smart weather-based email — completely automated!",
+            },
+          },
+        ],
+      },
+      {
+        id: 6,
+        emoji: "🔗",
+        title: "Webhooks",
+        subtitle: "Let other apps trigger your workflows",
+        sections: [
+          {
+            heading: "What is a Webhook?",
+            content: `A Webhook is a special URL that n8n gives you. When something sends data TO that URL, your workflow starts!\n\nThink of it like a doorbell:\n• The webhook URL is your doorbell button\n• When someone presses it (sends data), you're notified\n• Your workflow then runs automatically`,
+            example: {
+              title: "Webhook use cases",
+              text: "• Stripe payment received → webhook → update your database\n• GitHub code pushed → webhook → run tests\n• Form submitted on your website → webhook → save to CRM\n• Shopify new order → webhook → send to warehouse",
+            },
+          },
+          {
+            heading: "Setting Up a Webhook in n8n",
+            content: `1. Add a 'Webhook' node as your trigger\n2. Choose method: POST (most common)\n3. n8n gives you a URL like:\n   https://your-n8n.com/webhook/abc123\n4. Copy that URL\n5. Paste it into whatever app you want to connect\n6. Now when that app sends data, your workflow runs!`,
+            example: {
+              title: "Webhook flow",
+              text: "Website Form → submits to webhook URL\n    ↓\nn8n receives: { name: 'Pratyush', email: 'p@mail.com', message: 'Hello!' }\n    ↓\nWorkflow processes → sends email, saves to sheet, etc.",
+            },
+          },
+          {
+            heading: "Webhook vs Schedule — When to Use Which?",
+            content: `Use SCHEDULE when:\n• You need to do something at regular intervals\n• Examples: daily report, hourly sync, weekly backup\n\nUse WEBHOOK when:\n• You need to react to something happening NOW\n• Examples: new order, form submission, payment received\n\nThe key difference: Schedule = time-based, Webhook = event-based`,
+            example: {
+              title: "Decision guide",
+              text: "'Send daily sales report' → Schedule Trigger\n'Process new order instantly' → Webhook Trigger\n'Check for new emails every 5 min' → Schedule Trigger\n'React to GitHub push' → Webhook Trigger",
+            },
+          },
+        ],
+      },
+      {
+        id: 7,
+        emoji: "🛡️",
+        title: "Error Handling",
+        subtitle: "What to do when things go wrong",
+        sections: [
+          {
+            heading: "Why Errors Happen",
+            content: `Automations can fail because:\n• API is down or slow\n• Data format changed\n• API rate limit hit\n• Wrong credentials\n• Network timeout\n\nWithout error handling, your whole workflow just STOPS and you might not even know!`,
+            example: {
+              title: "Real problem",
+              text: "Your workflow sends 1000 emails. On email #450, the email server rejects one due to invalid address. Without error handling → remaining 550 emails never send!",
+            },
+          },
+          {
+            heading: "Try/Catch with Error Trigger",
+            content: `n8n has a built-in 'Error Trigger' node. Add it as a separate workflow that runs whenever your main workflow fails.\n\nSteps:\n1. Create a second workflow\n2. Add 'Error Trigger' as the first node\n3. Add notification (Slack/Email): 'Workflow X failed! Error: {{ $json.error.message }}'\n4. In your main workflow settings → link this error workflow`,
+            example: {
+              title: "Error notification",
+              text: "Error Trigger → Slack message:\n'🚨 ALERT: Workflow 'Daily Sales Report' failed!\nError: Cannot connect to database\nTime: {{ $now }}\nPlease check immediately!'",
+            },
+          },
+          {
+            heading: "Continue on Error",
+            content: `For individual nodes, you can enable 'Continue on Error'. This means even if THIS node fails, the workflow keeps going.\n\nUseful for:\n• Sending to multiple channels (if Slack fails, still send email)\n• Processing bulk items (if one fails, process the rest)\n\nFind this in: Node Settings → 'On Error' → 'Continue'`,
+            example: {
+              title: "Continue example",
+              text: "Sending 100 emails with 'Continue on Error' ON:\n• Email 1-49: Success ✅\n• Email 50: Failed (bad address) — logs error, continues\n• Email 51-100: Success ✅\n\nAll 99 valid emails still delivered!",
+            },
+          },
+        ],
+      },
+      {
+        id: 8,
+        emoji: "🚀",
+        title: "Real Project Ideas",
+        subtitle: "Practice with these beginner automations",
+        sections: [
+          {
+            heading: "Project 1: Lead Capture System",
+            content: `Build: Google Form → Google Sheets → Email notification\n\nSteps:\n1. Google Form Trigger (when form submitted)\n2. Google Sheets node → append row with form data\n3. Gmail node → send welcome email to the person\n4. Gmail node → notify yourself about new lead\n\nDifficulty: ⭐ Beginner`,
+            example: {
+              title: "Use case",
+              text: "Perfect for: collecting freelance inquiries, event registrations, newsletter signups. Every submission automatically logged AND both parties notified!",
+            },
+          },
+          {
+            heading: "Project 2: Daily News Digest",
+            content: `Build: Schedule → RSS Feed → Filter → Email\n\nSteps:\n1. Schedule Trigger (every morning 7am)\n2. RSS Feed node → fetch tech news headlines\n3. IF node → only keep articles with 'AI' in title\n4. Gmail node → send digest email with filtered headlines\n\nDifficulty: ⭐⭐ Beginner+`,
+            example: {
+              title: "Output",
+              text: "Every morning you get a personalized email with only the AI news articles from TechCrunch — automatically filtered and delivered!",
+            },
+          },
+          {
+            heading: "Project 3: Social Media Monitor",
+            content: `Build: Schedule → Twitter/Reddit Search → IF → Slack Alert\n\nSteps:\n1. Schedule Trigger (every 30 min)\n2. HTTP Request → search Reddit API for your brand name\n3. IF node → sentiment analysis (contains negative words?)\n4. Slack node → alert your team about negative mentions\n\nDifficulty: ⭐⭐⭐ Intermediate`,
+            example: {
+              title: "Business value",
+              text: "Never miss when someone mentions your product negatively online! Catch PR issues before they escalate. This kind of tool costs ₹10,000+/month as a service — you built it free!",
+            },
+          },
+          {
+            heading: "Your Learning Roadmap",
+            content: `Week 1: Install n8n, understand interface, build weather alert workflow\nWeek 2: Connect Google Sheets + Gmail, build lead capture\nWeek 3: Learn Webhooks, build form automation\nWeek 4: Try HTTP Request with a public API\nWeek 5: Add IF nodes and branching logic\nWeek 6: Build a complete project combining all skills\n\nThen explore: Sub-workflows, custom functions, databases, AI nodes!`,
+            example: {
+              title: "Pro tip",
+              text: "The n8n community (community.n8n.io) has 1000s of free workflow templates. Start by importing one and studying HOW it's built — best way to learn!",
+            },
+          },
+        ],
+      },
+    ];
+
+    // Reactive State Engine Configuration
+    let activeChapter = 0;
+    let activeSection = 0;
+    let examplesVisibilityState = {};
+
+    // Calculate total layout progress parameters
+    const totalSectionsCount = chapters.reduce((total, ch) => total + ch.sections.length, 0);
+
+    // Initializer Setup Function
+    function init() {
+      renderSidebar();
+      updateView();
+      
+      // Hook Navigation Controls Elements
+      document.getElementById('prevBtn').addEventListener('click', goPrev);
+      document.getElementById('nextBtn').addEventListener('click', goNext);
+      document.getElementById('exampleToggleBtn').addEventListener('click', toggleExample);
+    }
+
+    // Navigation Step Event Logic
+    function goPrev() {
+      if (activeSection > 0) {
+        activeSection--;
+      } else if (activeChapter > 0) {
+        activeChapter--;
+        activeSection = chapters[activeChapter].sections.length - 1;
+      }
+      updateView();
+    }
+
+    function goNext() {
+      const activeChapterData = chapters[activeChapter];
+      if (activeSection < activeChapterData.sections.length - 1) {
+        activeSection++;
+      } else if (activeChapter < chapters.length - 1) {
+        activeChapter++;
+        activeSection = 0;
+      }
+      updateView();
+    }
+
+    function toggleExample() {
+      const stateKey = `${activeChapter}-${activeSection}`;
+      examplesVisibilityState[stateKey] = !examplesVisibilityState[stateKey];
+      
+      const arrow = document.getElementById('exampleArrow');
+      const content = document.getElementById('exampleContent');
+      
+      if (examplesVisibilityState[stateKey]) {
+        arrow.classList.add('open');
+        content.classList.add('open');
+      } else {
+        arrow.classList.remove('open');
+        content.classList.remove('open');
+      }
+    }
+
+    // DOM Composition Renderers
+    function renderSidebar() {
+      const container = document.getElementById('sidebarContainer');
+      container.innerHTML = '';
+
+      chapters.forEach((ch, ci) => {
+        // Build Chapter Core Box Elements Template
+        const chapterBlock = document.createElement('div');
+        
+        const chBtn = document.createElement('button');
+        chBtn.className = `chapter-btn ${activeChapter === ci ? 'active' : ''}`;
+        chBtn.onclick = () => {
+          activeChapter = ci;
+          activeSection = 0;
+          updateView();
+        };
+
+        chBtn.innerHTML = `
+          <div class="chapter-emoji">${ch.emoji}</div>
+          <div class="chapter-text">Ch ${ch.id}: ${ch.title}</div>
+        `;
+        chapterBlock.appendChild(chBtn);
+
+        // Nested List Item Containers Block
+        const secLinksContainer = document.createElement('div');
+        secLinksContainer.className = `section-links-container ${activeChapter === ci ? 'active' : ''}`;
+
+        ch.sections.forEach((sec, si) => {
+          const secBtn = document.createElement('button');
+          secBtn.className = `sidebar-section-btn ${activeChapter === ci && activeSection === si ? 'active' : ''}`;
+          secBtn.onclick = (e) => {
+            e.stopPropagation();
+            activeChapter = ci;
+            activeSection = si;
+            updateView();
+          };
+
+          const labelText = sec.heading.length > 28 ? sec.heading.slice(0, 28) + "…" : sec.heading;
+          secBtn.innerHTML = `<div class="sidebar-section-text">${si + 1}. ${labelText}</div>`;
+          secLinksContainer.appendChild(secBtn);
+        });
+
+        chapterBlock.appendChild(secLinksContainer);
+        container.appendChild(chapterBlock);
+      });
+    }
+
+    function renderSectionPills(chapterData) {
+      const pillBox = document.getElementById('pillBox');
+      pillBox.innerHTML = '';
+
+      chapterData.sections.forEach((sec, si) => {
+        const pill = document.createElement('button');
+        pill.className = `pill-btn ${activeSection === si ? 'active' : ''}`;
+        pill.onclick = () => {
+          activeSection = si;
+          updateView();
+        };
+
+        const shortText = sec.heading.split(" ").slice(0, 3).join(" ") + "…";
+        pill.innerText = `${si + 1}. ${shortText}`;
+        pillBox.appendChild(pill);
+      });
+    }
+
+    // Universal Component State Synchronization View Engine
+    function updateView() {
+      const chapterData = chapters[activeChapter];
+      const sectionData = chapterData.sections[activeSection];
+      const stateKey = `${activeChapter}-${activeSection}`;
+
+      // Re-evaluate sidebar active elements status classes
+      renderSidebar();
+      renderSectionPills(chapterData);
+
+      // Map Active Data Values into Component DOM Targets
+      document.getElementById('chapterBadge').innerText = `CHAPTER ${chapterData.id}`;
+      document.getElementById('chapterSubtitle').innerText = chapterData.subtitle;
+      document.getElementById('mainTitle').innerText = `${chapterData.emoji} ${chapterData.title}`;
+      
+      document.getElementById('contentHeading').innerText = `📌 ${sectionData.heading}`;
+      document.getElementById('contentBody').innerText = sectionData.content;
+      
+      document.getElementById('exampleTitle').innerText = `💡 ${sectionData.example.title}`;
+      document.getElementById('examplePre').innerText = sectionData.example.text;
+
+      // Handle Sandbox Example Accordion Collapse State Visual Defaults
+      const arrow = document.getElementById('exampleArrow');
+      const content = document.getElementById('exampleContent');
+      if (examplesVisibilityState[stateKey]) {
+        arrow.classList.add('open');
+        content.classList.add('open');
+      } else {
+        arrow.classList.remove('open');
+        content.classList.remove('open');
+      }
+
+      // Re-calculate layout progress markers values formulas
+      const completedSectionsCount = chapters.slice(0, activeChapter).reduce((sum, c) => sum + c.sections.length, 0) + activeSection;
+      const calculatedPercentage = Math.round((completedSectionsCount / totalSectionsCount) * 100);
+      
+      document.getElementById('progressText').innerText = `${calculatedPercentage}% done`;
+      document.getElementById('progressBar').style.width = `${calculatedPercentage}%`;
+
+      // Update Pagination Indicator Controls Configurations parameters
+      const isFirst = activeChapter === 0 && activeSection === 0;
+      const isLast = activeChapter === chapters.length - 1 && activeSection === chapterData.sections.length - 1;
+
+      document.getElementById('prevBtn').disabled = isFirst;
+      document.getElementById('navIndicator').innerText = `Section ${activeSection + 1} of ${chapterData.sections.length}`;
+      
+      const nextBtn = document.getElementById('nextBtn');
+      if (isLast) {
+        nextBtn.innerText = "Complete! 🎉";
+        nextBtn.disabled = true;
+        document.getElementById('completionBanner').style.display = 'block';
+      } else {
+        nextBtn.innerText = "Next →";
+        nextBtn.disabled = false;
+        document.getElementById('completionBanner').style.display = 'none';
+      }
+    }
+
+    // Launch Application Engine Instance
+    window.onload = init;
+  </script>
+</body>
+</html>

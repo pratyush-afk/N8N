@@ -1,805 +1,295 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>n8n Beginner Course</title>
-  <style>
-    /* Global Reset & Base Variables */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: #0f1117;
-      min-height: 100vh;
-      color: #e2e8f0;
-      overflow-x: hidden;
-    }
-
-    /* App Header Layout */
-    .header {
-      background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%);
-      border-bottom: 1px solid #2d3748;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      height: 65px;
-    }
-    
-    /* Mobile Sidebar Toggle Button (Hamburger) */
-    .menu-toggle {
-      display: none;
-      background: #1e2330;
-      border: 1px solid #2d3748;
-      color: #e2e8f0;
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      align-items: center;
-      gap: 6px;
-    }
-    .menu-toggle:active {
-      background: #2d3748;
-    }
-
-    .header-logo { font-size: 24px; }
-    .header-title-group { flex-grow: 1; min-width: 0; }
-    .header-title { font-weight: 700; font-size: 15px; color: #f97316; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .header-subtitle { font-size: 11px; color: #718096; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    
-    .progress-container { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .progress-text { font-size: 11px; color: #718096; text-align: right; }
-    .progress-bar-bg { width: 70px; height: 6px; background: #2d3748; border-radius: 99px; overflow: hidden; }
-    .progress-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f97316, #fb923c); border-radius: 99px; transition: width 0.4s ease; }
-
-    /* App Main Container Layout Wrapper */
-    .main-container { display: flex; height: calc(100vh - 65px); position: relative; }
-
-    /* Sidebar - Nav Context System */
-    .sidebar { 
-      width: 240px; 
-      background: #141720; 
-      border-right: 1px solid #2d3748; 
-      overflow-y: auto; 
-      flex-shrink: 0;
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 90;
-    }
-    .chapter-btn {
-      width: 100%; text-align: left; padding: 12px 16px; border: none; cursor: pointer;
-      background: transparent; border-left: 3px solid transparent; transition: all 0.2s; color: inherit;
-    }
-    .chapter-btn.active { background: #1e2330; border-left-color: #f97316; }
-    .chapter-emoji { font-size: 16px; margin-bottom: 2px; display: inline-block; }
-    .chapter-text { font-size: 12px; font-weight: 600; color: #a0aec0; line-height: 1.3; display: inline-block; vertical-align: middle; margin-left: 4px; }
-    .chapter-btn.active .chapter-text { color: #f97316; }
-    
-    .section-links-container { background: #0f1117; padding-left: 12px; display: none; }
-    .section-links-container.active { display: block; }
-    .sidebar-section-btn {
-      width: 100%; text-align: left; padding: 10px 12px; border: none; cursor: pointer;
-      background: transparent; border-radius: 6px; margin-bottom: 2px; color: inherit;
-    }
-    .sidebar-section-btn.active { background: #1a2035; }
-    .sidebar-section-text { font-size: 11px; color: #718096; line-height: 1.4; }
-    .sidebar-section-btn.active .sidebar-section-text { color: #fb923c; }
-
-    /* Main Content Presentation Container */
-    .content-area { flex: 1; overflow-y: auto; padding: 20px 16px; -webkit-overflow-scrolling: touch; }
-    .content-wrapper { max-width: 720px; margin: 0 auto; padding-bottom: 40px; }
-
-    /* Badges & Content Structural Elements */
-    .chapter-badge-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .chapter-badge { background: #f97316; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .chapter-subtitle-text { color: #718096; font-size: 12px; }
-    .main-title { font-size: 24px; font-weight: 800; margin-bottom: 16px; line-height: 1.2; background: linear-gradient(90deg, #f97316, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    
-    /* Horizontal Scrolling Section Filter Navigation Pills */
-    .pill-box { 
-      display: flex; 
-      gap: 6px; 
-      overflow-x: auto; 
-      padding-bottom: 8px; 
-      margin-bottom: 20px;
-      scrollbar-width: none; /* Hide scrollbar for clean UI on mobile */
-    }
-    .pill-box::-webkit-scrollbar { display: none; }
-    .pill-btn {
-      padding: 6px 14px; border-radius: 99px; border: 1px solid #2d3748;
-      background: transparent; color: #718096; font-size: 11px; cursor: pointer; font-weight: 500; white-space: nowrap; flex-shrink: 0;
-    }
-    .pill-btn.active { border-color: #f97316; background: rgba(249,115,22,0.15); color: #f97316; }
-
-    /* Main Markdown Component Block Display View Cards */
-    .content-card { background: #141720; border: 1px solid #2d3748; border-radius: 12px; padding: 20px 16px; margin-bottom: 16px; }
-    .content-heading { font-size: 18px; font-weight: 700; margin-bottom: 14px; color: #f1f5f9; line-height: 1.3; }
-    .content-body { white-space: pre-wrap; line-height: 1.7; color: #cbd5e0; font-size: 14px; }
-
-    /* Expandable Dropdown Code Sandbox Container Elements */
-    .example-container { background: #0d1526; border: 1px solid rgba(37, 99, 235, 0.25); border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
-    .example-header-btn {
-      width: 100%; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
-      background: none; border: none; cursor: pointer; color: #60a5fa; font-weight: 600; font-size: 13px; text-align: left; gap: 8px;
-    }
-    .example-arrow { font-size: 16px; transition: transform 0.2s; flex-shrink: 0; }
-    .example-arrow.open { transform: rotate(180deg); }
-    .example-content { display: none; padding: 0 16px 16px; border-top: 1px solid rgba(37, 99, 235, 0.15); }
-    .example-content.open { display: block; }
-    .example-pre {
-      white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 12px;
-      color: #93c5fd; line-height: 1.6; margin-top: 12px; background: #0a0f1e;
-      padding: 12px; border-radius: 8px; border: 1px solid #1e3a5f; overflow-x: auto;
-    }
-
-    /* Fixed/Absolute Bottom Paging Controller Layout Bar */
-    .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
-    .nav-btn {
-      padding: 12px 16px; border-radius: 8px; border: 1px solid #2d3748;
-      background: #1e2330; color: #e2e8f0; cursor: pointer; font-weight: 600; font-size: 13px; flex: 1; text-align: center; max-width: 140px;
-    }
-    .nav-btn:disabled { background: transparent; color: #4a5568; cursor: not-allowed; border-color: #2d3748; }
-    .next-btn { border: none; background: linear-gradient(90deg, #ea580c, #f97316); color: #fff; max-width: 160px; }
-    .next-btn:disabled { background: #2d3748; color: #4a5568; }
-    .nav-indicator { font-size: 12px; color: #718096; text-align: center; flex: 1; }
-
-    /* Module Complete Presentation Modal Block Screen */
-    .completion-banner {
-      margin-top: 24px; padding: 20px; background: linear-gradient(135deg, #14271a, #0f1117);
-      border: 1px solid rgba(22, 163, 74, 0.33); border-radius: 12px; text-align: center; display: none;
-    }
-
-    /* Dimmer Overlay for Sidebar Backdrop on Mobile viewports */
-    .sidebar-overlay {
-      display: none; position: fixed; top: 65px; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 80;
-    }
-
-    /* ==========================================================================
-       RESPONSIVE DESIGN INTERFACE SPECIFICATIONS (Tuned for Samsung S24 & Tablets)
-       ========================================================================== */
-    @media (max-width: 768px) {
-      .menu-toggle { display: flex; }
-      .header-logo { display: none; }
-      
-      /* Slide-out Overlay drawer UI architecture configuration rules */
-      .sidebar {
-        position: absolute;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        transform: translateX(-100%);
-        box-shadow: 10px 0 25px rgba(0,0,0,0.5);
-      }
-      .sidebar.open {
-        transform: translateX(0);
-      }
-      .sidebar-overlay.open {
-        display: block;
-      }
-      
-      /* Clean-up header scale tracking sizes for micro dimensions compatibility */
-      .progress-bar-bg { width: 50px; }
-      .progress-text { font-size: 10px; }
-      
-      /* Increase responsive clickability padding safe targets metrics */
-      .content-area { padding: 16px 12px; }
-      .main-title { font-size: 22px; }
-      .content-heading { font-size: 16px; }
-      .content-body { font-size: 13.5px; }
-      
-      .nav-btn { padding: 12px 8px; font-size: 12px; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCP ACE Master Class: V3 Ultimate S24</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; -webkit-tap-highlight-color: transparent; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        @keyframes pulse-slow { 0%, 100% { opacity: 0.2; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.05); } }
+        .animate-pulse-slow { animation: pulse-slow 8s infinite ease-in-out; }
+    </style>
 </head>
-<body>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between max-w-md mx-auto shadow-2xl relative overflow-x-hidden border-x border-slate-800">
 
-  <!-- App Header -->
-  <div class="header">
-    <button class="menu-toggle" id="menuToggleBtn">
-      <span>☰</span><span id="menuToggleText">Chapters</span>
-    </button>
-    <div class="header-logo">⚡</div>
-    <div class="header-title-group">
-      <div class="header-title">n8n Beginner Course</div>
-      <div class="header-subtitle">Complete Guide · 8 Chapters</div>
-    </div>
-    <div class="progress-container">
-      <div class="progress-text" id="progressText">0% done</div>
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" id="progressBar"></div>
-      </div>
-    </div>
-  </div>
+    <div class="absolute top-0 left-1/4 w-72 h-72 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none animate-pulse-slow"></div>
+    <div class="absolute bottom-20 right-1/4 w-72 h-72 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none animate-pulse-slow" style="animation-delay: 2s;"></div>
 
-  <!-- App Body Layout -->
-  <div class="main-container">
-    <!-- Context Backdrop Blurs Layer -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <header class="bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 border-b border-slate-800 flex flex-col gap-2">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-graduation-cap text-emerald-500 text-xl animate-bounce"></i>
+                <h1 class="text-md font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-blue-400 bg-clip-text text-transparent">ACE ULTIMATE GUIDE</h1>
+            </div>
+            <span class="text-xs bg-slate-800 border border-slate-700 text-emerald-400 px-2 py-0.5 rounded-full font-semibold" id="score-badge">XP: 0</span>
+        </div>
+        <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+            <div id="global-progress" class="bg-gradient-to-r from-emerald-500 to-blue-500 h-full w-0 transition-all duration-500"></div>
+        </div>
+    </header>
 
-    <!-- Sidebar Menu System -->
-    <div class="sidebar" id="sidebarContainer"></div>
-
-    <!-- Active View Area -->
-    <div class="content-area" id="contentArea">
-      <div class="content-wrapper">
+    <main class="flex-1 px-4 py-4 overflow-y-auto custom-scrollbar pb-24 z-10">
         
-        <!-- Badges & Hierarchy tracking -->
-        <div class="chapter-badge-row">
-          <span class="chapter-badge" id="chapterBadge">CHAPTER 1</span>
-          <span class="chapter-subtitle-text" id="chapterSubtitle">Subtitle</span>
+        <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800 mb-5 gap-1">
+            <button onclick="switchTab('syllabus')" id="tab-btn-syllabus" class="flex-1 py-2 text-xs font-medium rounded-lg transition-all duration-200 bg-emerald-600 text-white shadow">
+                <i class="fa-solid fa-list-check mr-1.5"></i>Complete Syllabus
+            </button>
+            <button onclick="switchTab('simulator')" id="tab-btn-simulator" class="flex-1 py-2 text-xs font-medium rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200">
+                <i class="fa-solid fa-microchip mr-1.5"></i>Simulator
+            </button>
         </div>
 
-        <h1 class="main-title" id="mainTitle">🌱 Title</h1>
+        <div id="tab-syllabus" class="space-y-3">
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+                <div onclick="toggleAccordion('tools-content')" class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-slate-800/50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center border border-blue-500/20"><i class="fa-solid fa-terminal text-blue-400 text-sm"></i></div>
+                        <div><h4 class="text-sm font-medium">1. Tools & Containers</h4><p class="text-[11px] text-slate-500">Cloud Shell, gcloud & Docker</p></div>
+                    </div>
+                    <i id="tools-content-icon" class="fa-solid fa-chevron-down text-xs text-slate-500 transition-transform"></i>
+                </div>
+                <div id="tools-content" class="hidden border-t border-slate-800/60 bg-slate-950/40 p-3 text-xs text-slate-300 space-y-2">
+                    <ul class="list-disc pl-4 space-y-1 text-slate-400">
+                        <li><strong>Cloud Shell:</strong> A free, temporary mini-VM right in your browser with pre-installed tools.</li>
+                        <li><strong>gcloud CLI:</strong> Faster than clicking through the console; automates tasks via code.</li>
+                        <li><strong>Docker & Artifact Registry:</strong> Package your code, OS, and dependencies into a "shipping container" image so it runs exactly the same anywhere. Store these images in Artifact Registry.</li>
+                    </ul>
+                </div>
+            </div>
 
-        <!-- Content Quick-Navigation Sub-Pills -->
-        <div class="pill-box" id="pillBox"></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+                <div onclick="toggleAccordion('compute-content')" class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-slate-800/50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center border border-purple-500/20"><i class="fa-solid fa-server text-purple-400 text-sm"></i></div>
+                        <div><h4 class="text-sm font-medium">2. Compute & Hierarchy</h4><p class="text-[11px] text-slate-500">Spot VMs, Terraform, Orgs</p></div>
+                    </div>
+                    <i id="compute-content-icon" class="fa-solid fa-chevron-down text-xs text-slate-500 transition-transform"></i>
+                </div>
+                <div id="compute-content" class="hidden border-t border-slate-800/60 bg-slate-950/40 p-3 text-xs text-slate-300 space-y-2">
+                    <ul class="list-disc pl-4 space-y-1 text-slate-400">
+                        <li><strong>Hierarchy:</strong> Organization > Folders > Projects > Resources. Permissions flow top-down.</li>
+                        <li><strong>Spot VMs:</strong> Up to 91% discount. Best for fault-tolerant background tasks (can shut down with 30s notice).</li>
+                        <li><strong>Terraform:</strong> Infrastructure as Code (IaC) blueprint to build/destroy architectures instantly.</li>
+                    </ul>
+                </div>
+            </div>
 
-        <!-- Document Core Presentation Deck -->
-        <div class="content-card">
-          <h2 class="content-heading" id="contentHeading">📌 Heading</h2>
-          <div class="content-body" id="contentBody">Content body goes here...</div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+                <div onclick="toggleAccordion('net-content')" class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-slate-800/50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-500/10 flex items-center justify-center border border-teal-500/20"><i class="fa-solid fa-network-wired text-teal-400 text-sm"></i></div>
+                        <div><h4 class="text-sm font-medium">3. Storage & Advanced Net</h4><p class="text-[11px] text-slate-500">Storage Classes & Shared VPC</p></div>
+                    </div>
+                    <i id="net-content-icon" class="fa-solid fa-chevron-down text-xs text-slate-500 transition-transform"></i>
+                </div>
+                <div id="net-content" class="hidden border-t border-slate-800/60 bg-slate-950/40 p-3 text-xs text-slate-300 space-y-2">
+                    <ul class="list-disc pl-4 space-y-1 text-slate-400">
+                        <li><strong>Storage Classes:</strong> Standard (Hot) -> Nearline (Monthly) -> Coldline (Quarterly) -> Archive (Yearly/Compliance).</li>
+                        <li><strong>Shared VPC:</strong> Centralized network for multiple projects.</li>
+                        <li><strong>Cloud NAT:</strong> Allows private VMs to download internet updates securely without exposing themselves.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+                <div onclick="toggleAccordion('ops-content')" class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-slate-800/50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center border border-rose-500/20"><i class="fa-solid fa-chart-pie text-rose-400 text-sm"></i></div>
+                        <div><h4 class="text-sm font-medium">4. Operations & Machine Learning</h4><p class="text-[11px] text-slate-500">Logging, Monitoring & Vertex AI</p></div>
+                    </div>
+                    <i id="ops-content-icon" class="fa-solid fa-chevron-down text-xs text-slate-500 transition-transform"></i>
+                </div>
+                <div id="ops-content" class="hidden border-t border-slate-800/60 bg-slate-950/40 p-3 text-xs text-slate-300 space-y-2">
+                    <ul class="list-disc pl-4 space-y-1 text-slate-400">
+                        <li><strong>Cloud Logging:</strong> The "flight recorder" to diagnose app crashes.</li>
+                        <li><strong>Monitoring:</strong> Build custom dashboards and set CPU/Memory alerts.</li>
+                        <li><strong>Vertex AI:</strong> An end-to-end factory for data scientists to train, test, and deploy custom machine learning models.</li>
+                    </ul>
+                </div>
+            </div>
         </div>
 
-        <!-- Collapsible Sandbox/Examples Container -->
-        <div class="example-container">
-          <button class="example-header-btn" id="exampleToggleBtn">
-            <span id="exampleTitle">💡 Example Title</span>
-            <span class="example-arrow" id="exampleArrow">▾</span>
-          </button>
-          <div class="example-content" id="exampleContent">
-            <pre class="example-pre" id="examplePre">Example parameters configurations...</pre>
-          </div>
+        <div id="tab-simulator" class="space-y-4 hidden">
+            <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] uppercase font-bold text-blue-400 tracking-wider">ACE Simulator</span>
+                    <span class="text-xs text-slate-400" id="challenge-number">1 / 6</span>
+                </div>
+                
+                <p id="challenge-question" class="text-xs font-medium text-slate-200 leading-relaxed min-h-[48px]"></p>
+
+                <div class="bg-slate-950/80 border border-slate-800/60 rounded-xl p-3 flex justify-around items-center min-h-[70px] relative overflow-hidden">
+                    <div class="text-center z-10">
+                        <div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center mb-1 text-xs mx-auto border border-slate-700"><i class="fa-solid fa-play text-slate-300"></i></div>
+                        <span class="text-[9px] text-slate-500 block">Trigger</span>
+                    </div>
+                    <div class="flex-1 flex justify-center items-center relative">
+                        <div class="w-full border-t-2 border-dashed border-slate-800 absolute top-1/2 -translate-y-1/2"></div>
+                        <div id="flow-pulse" class="w-2 h-2 rounded-full bg-blue-500 absolute left-0 top-1/2 -translate-y-1/2 shadow-[0_0_8px_#3b82f6] hidden"></div>
+                    </div>
+                    <div class="text-center z-10">
+                        <div id="viz-target" class="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center mb-1 text-xs mx-auto border border-slate-800 transition-colors duration-300"><i class="fa-solid fa-bullseye text-slate-400"></i></div>
+                        <span class="text-[9px] text-slate-500 block">System</span>
+                    </div>
+                </div>
+
+                <div id="challenge-options" class="space-y-2.5"></div>
+
+                <div id="challenge-explanation" class="hidden p-3 bg-slate-900/60 border border-slate-800 rounded-xl text-[11px] leading-relaxed text-slate-400"></div>
+            </div>
         </div>
+    </main>
 
-        <!-- Pagination Bar Context Controls -->
-        <div class="nav-row">
-          <button class="nav-btn" id="prevBtn">← Prev</button>
-          <div class="nav-indicator" id="navIndicator">Section 1 of 1</div>
-          <button class="nav-btn next-btn" id="nextBtn">Next →</button>
-        </div>
-
-        <!-- Finished State Module Banner -->
-        <div class="completion-banner" id="completionBanner">
-          <div style="font-size: 36px; margin-bottom: 12px;">🎓</div>
-          <div style="font-weight: 700; font-size: 18px; color: #4ade80; margin-bottom: 8px;">Course Complete!</div>
-          <div style="color: #86efac; font-size: 13px;">You now know the fundamentals of n8n. Go build something awesome!</div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // Pure structured static syllabus state mirror array mapping
-    const chapters = [
-      {
-        id: 1,
-        emoji: "🌱",
-        title: "What is n8n?",
-        subtitle: "Your first step into automation",
-        sections: [
-          {
-            heading: "Think of n8n like a Smart Robot Assistant",
-            content: `Imagine you work in an office. Every day you:\n1. Get an email with a new order\n2. Copy the order details into a spreadsheet\n3. Send a Slack message to your team\n4. Add the customer to your CRM\n\nYou do this 50 times a day. That's boring and wastes time!\n\nn8n is a tool that does ALL of this automatically for you — without any manual work.`,
-            example: {
-              title: "Real-world analogy",
-              text: "n8n = IFTTT (If This Then That) but with superpowers. It connects apps and automates tasks by building 'workflows'.",
+    <script>
+        // Full 6-Question Real-World Scenario Bank
+        const challenges = [
+            {
+                question: "Your developers are complaining about the 'It works on my machine!' error. You need to package your app, its OS, and dependencies into a single standardized unit before deploying it to Cloud Run. What do you use?",
+                options: [
+                    { text: "Docker", correct: true },
+                    { text: "Cloud Shell", correct: false },
+                    { text: "Terraform", correct: false }
+                ],
+                explanation: "Docker solves this by packing everything into a Container Image (like a shipping container). It guarantees the code runs exactly the same in production as it did on the developer's laptop."
             },
-          },
-          {
-            heading: "What can n8n do?",
-            content: `n8n can:\n• Connect 400+ apps (Gmail, Slack, Google Sheets, WhatsApp, GitHub, Notion...)\n• Run automations on a schedule (every hour, every Monday, etc.)\n• Listen for events (new email, new form submission, webhook trigger...)\n• Process and transform data\n• Make decisions (if customer is VIP → send special email)`,
-            example: {
-              title: "Example automation",
-              text: "When someone fills a Google Form → Save data to Google Sheets → Send them a welcome email → Notify your team on Slack. All without you touching anything!",
+            {
+                question: "Your production application just crashed. You need to look through the 'flight recorder' history to find the exact error message that caused the failure. Where do you go?",
+                options: [
+                    { text: "Cloud Monitoring Dashboard", correct: false },
+                    { text: "Cloud Logging", correct: true },
+                    { text: "Artifact Registry", correct: false }
+                ],
+                explanation: "Cloud Logging acts as the flight recorder, storing all application and system logs so you can filter and find the exact reason an app failed."
             },
-          },
-          {
-            heading: "n8n vs Other Tools",
-            content: `n8n is special because:\n✅ Open Source — you can host it yourself (free!)\n✅ Visual editor — drag and drop, no coding needed\n✅ Code friendly — you CAN add JavaScript if you want\n✅ Very powerful — handles complex logic easily\n✅ Self-hostable — your data stays private`,
-            example: {
-              title: "Compared to alternatives",
-              text: "Zapier and Make.com are similar but cost money and have limits. n8n is free to self-host and has no workflow limits!",
+            {
+                question: "Your data science team has huge amounts of historical company data and wants to build, train, and test a fully custom AI model. Which platform provides this end-to-end factory?",
+                options: [
+                    { text: "Pre-built AI APIs (Vision/Translation)", correct: false },
+                    { text: "Cloud Spanner", correct: false },
+                    { text: "Vertex AI", correct: true }
+                ],
+                explanation: "Vertex AI is Google's flagship platform for creating custom Machine Learning models. Pre-built APIs are only for generalized tasks (like basic translation), not custom corporate data models."
             },
-          },
-        ],
-      },
-      {
-        id: 2,
-        emoji: "🧩",
-        title: "Core Concepts",
-        subtitle: "The building blocks of n8n",
-        sections: [
-          {
-            heading: "Workflows — The Big Picture",
-            content: `A Workflow is the entire automation recipe from start to finish.\n\nThink of it like a flowchart:\n[Start] → [Step 1] → [Step 2] → [Step 3] → [End]\n\nEvery workflow has:\n• A TRIGGER (what starts it)\n• NODES (the steps/actions)\n• CONNECTIONS (arrows linking nodes)`,
-            example: {
-              title: "Workflow example",
-              text: "Workflow: 'New Customer Onboarding'\n[Form Submitted] → [Save to DB] → [Send Email] → [Add to CRM] → [Notify Team]",
+            {
+                question: "You need to store old employee records for 7 years to meet legal compliance. The data will likely never be accessed again unless there is an audit. What is the most cost-effective storage class?",
+                options: [
+                    { text: "Archive Storage", correct: true },
+                    { text: "Standard Storage", correct: false },
+                    { text: "Nearline Storage", correct: false }
+                ],
+                explanation: "Archive Storage is incredibly cheap to store (perfect for multi-year compliance rules). You only pay high retrieval costs if you actually need to fetch the data."
             },
-          },
-          {
-            heading: "Nodes — The Lego Blocks",
-            content: `A Node is a single step in your workflow. Each node does ONE specific thing.\n\nTypes of Nodes:\n🟠 Trigger Nodes — Start the workflow (e.g., 'New email received')\n🔵 Action Nodes — Do something (e.g., 'Send a Slack message')\n🟣 Logic Nodes — Make decisions (e.g., 'If/Else', 'Loop')\n🟢 Data Nodes — Transform data (e.g., 'Set', 'Merge', 'Split')`,
-            example: {
-              title: "Node example",
-              text: "The 'Gmail' node can either TRIGGER (when new email arrives) or ACTION (send an email). Same app, different jobs!",
+            {
+                question: "You need to run a 4-hour background video rendering job. It is highly fault-tolerant and can resume automatically if Google shuts the server down. How do you save up to 91% on costs?",
+                options: [
+                    { text: "Use Cloud Functions", correct: false },
+                    { text: "Provision a Spot VM", correct: true },
+                    { text: "Enable Cloud NAT", correct: false }
+                ],
+                explanation: "Spot VMs are deeply discounted spare compute capacity. Because your task is fault-tolerant, it won't matter if Google reclaims the VM with a 30-second warning."
             },
-          },
-          {
-            heading: "Triggers — What Starts Everything",
-            content: `A Trigger is the event that kicks off your workflow. Without a trigger, nothing runs!\n\nCommon triggers:\n⏰ Schedule Trigger — runs every X minutes/hours/days\n🌐 Webhook Trigger — runs when something calls a URL\n📧 Email Trigger — runs when email arrives\n📋 Form Trigger — runs when someone submits a form\n🔄 Manual Trigger — you press 'Run' yourself`,
-            example: {
-              title: "Trigger example",
-              text: "Schedule Trigger: 'Run every day at 9am' → Fetch weather → Send morning briefing to your WhatsApp!",
-            },
-          },
-          {
-            heading: "Connections — The Arrows",
-            content: `Connections are the arrows that link nodes together. They carry DATA from one node to the next.\n\nWhen Node A finishes → its output flows through the arrow → into Node B as input.\n\nThis is called the DATA FLOW and it's the heart of n8n!`,
-            example: {
-              title: "Data flow example",
-              text: "[Google Form] gives you: { name: 'Pratyush', email: 'p@mail.com' }\n→ flows into [Gmail node] which uses that data to send: 'Hello Pratyush, welcome!'",
-            },
-          },
-        ],
-      },
-      {
-        id: 3,
-        emoji: "📦",
-        title: "Understanding Data",
-        subtitle: "How n8n passes information between nodes",
-        sections: [
-          {
-            heading: "Items — The Data Packets",
-            content: `In n8n, all data travels as 'Items'. An item is just a piece of data wrapped in a standard format.\n\nEach item looks like this:\n{\n  "json": {\n    "name": "Pratyush",\n    "email": "pratyush@gmail.com",\n    "age": 25\n  }\n}\n\nThe 'json' part holds the actual data. n8n passes a LIST of items between nodes.`,
-            example: {
-              title: "Multiple items",
-              text: "If you fetch 3 rows from Google Sheets, n8n creates 3 items — one per row. The next node processes each item one by one!",
-            },
-          },
-          {
-            heading: "Referencing Data with Expressions",
-            content: `You can use data from previous nodes using double curly braces: {{ }}\n\nThis is called an Expression.\n\nSyntax: {{ $json.fieldName }}\n\nExamples:\n• {{ $json.email }} → gets the email field\n• {{ $json.name.toUpperCase() }} → makes name UPPERCASE\n• {{ $now }} → current timestamp\n• {{ $node[\"Gmail\"].json.subject }} → data from a specific node`,
-            example: {
-              title: "Expression in action",
-              text: "In a 'Send Email' node:\nTo: {{ $json.email }}\nSubject: Welcome {{ $json.name }}!\nBody: Hi {{ $json.name }}, your order #{{ $json.orderId }} is confirmed!",
-            },
-          },
-          {
-            heading: "The Item Loop — Automatic!",
-            content: `Here's something magical about n8n:\n\nIf 10 items come into a node, n8n AUTOMATICALLY runs that node 10 times — once per item!\n\nYou don't need to write a loop. n8n does it for you.`,
-            example: {
-              title: "Auto-loop example",
-              text: "Google Sheets returns 100 customer rows → Gmail node automatically sends 100 individual emails, one to each customer. Zero extra setup!",
-            },
-          },
-        ],
-      },
-      {
-        id: 4,
-        emoji: "🔧",
-        title: "Essential Nodes",
-        subtitle: "Nodes you'll use in almost every workflow",
-        sections: [
-          {
-            heading: "HTTP Request — Talk to Any API",
-            content: `The HTTP Request node is the Swiss Army knife of n8n. It can talk to ANY website or API on the internet.\n\nSettings:\n• Method: GET (fetch data), POST (send data), PUT, DELETE\n• URL: the web address to call\n• Headers: extra info like API keys\n• Body: data to send (for POST requests)`,
-            example: {
-              title: "HTTP Request example",
-              text: "Get current weather:\nMethod: GET\nURL: https://api.openweathermap.org/data/2.5/weather?q=Bengaluru&appid=YOUR_KEY\n\nResponse: { temp: 28, description: 'Partly cloudy' }",
-            },
-          },
-          {
-            heading: "Set Node — Create & Modify Data",
-            content: `The Set node lets you create new fields or overwrite existing ones.\n\nUse it to:\n• Rename fields (fullName → name)\n• Create calculated fields\n• Combine multiple fields\n• Prepare data before sending elsewhere`,
-            example: {
-              title: "Set node example",
-              text: "Input: { firstName: 'Pratyush', lastName: 'Kumar' }\n\nSet Node: fullName = {{ $json.firstName }} {{ $json.lastName }}\n\nOutput: { firstName: 'Pratyush', lastName: 'Kumar', fullName: 'Pratyush Kumar' }",
-            },
-          },
-          {
-            heading: "IF Node — Make Decisions",
-            content: `The IF node splits your workflow into two paths:\n• TRUE path — condition matched\n• FALSE path — condition didn't match\n\nConditions you can check:\n• Equal to / Not equal to\n• Greater than / Less than\n• Contains text\n• Is empty / Is not empty`,
-            example: {
-              title: "IF node example",
-              text: "Condition: {{ $json.orderAmount }} > 1000\n\nTRUE → Send VIP thank-you email with discount\nFALSE → Send standard order confirmation",
-            },
-          },
-          {
-            heading: "Code Node — Write JavaScript",
-            content: `When built-in nodes aren't enough, the Code node lets you write JavaScript!\n\nYou write code that:\n• Receives 'items' as input\n• Processes them however you want\n• Returns modified 'items' as output`,
-            example: {
-              title: "Code node example",
-              text: "// Add a discount for orders over ₹500\nfor (const item of $input.all()) {\n  if (item.json.amount > 500) {\n    item.json.discount = '10%';\n  } else {\n    item.json.discount = '0%';\n  }\n}\nreturn $input.all();",
-            },
-          },
-          {
-            heading: "Merge Node — Combine Data",
-            content: `The Merge node combines data from TWO different branches of your workflow.\n\nModes:\n• Append — just stack all items together\n• Merge by Field — like a database JOIN (match by ID)\n• Combine — zip items positionally`,
-            example: {
-              title: "Merge example",
-              text: "Branch 1: Customer info from CRM\nBranch 2: Order info from database\n\nMerge by Field (customerId) → One item with ALL customer + order details combined!",
-            },
-          },
-        ],
-      },
-      {
-        id: 5,
-        emoji: "⚡",
-        title: "Your First Workflow",
-        subtitle: "Step-by-step: Build a real automation",
-        sections: [
-          {
-            heading: "Project: Weather Alert Bot",
-            content: `We'll build a workflow that:\n1. Runs every morning at 8am\n2. Fetches weather for Bengaluru\n3. If temperature > 35°C → sends a 'Stay hydrated!' alert email\n4. Otherwise → sends a normal morning briefing\n\nThis covers: Trigger, HTTP Request, IF node, Email node!`,
-            example: {
-              title: "Workflow map",
-              text: "⏰ Schedule (8am daily)\n    ↓\n🌐 HTTP Request (get weather)\n    ↓\n🔀 IF (temp > 35?)\n   ↙         \n📧 Hot Alert   📧 Normal Email",
-            },
-          },
-          {
-            heading: "Step 1: Add Schedule Trigger",
-            content: `1. Open n8n → New Workflow\n2. Click '+' to add first node\n3. Search 'Schedule Trigger'\n4. Set: Every Day at 08:00\n\nThis node will automatically run the workflow every morning.\n\nClick 'Test step' to manually trigger it once and see it work!`,
-            example: {
-              title: "Schedule settings",
-              text: "Trigger: Every Day\nHour: 8\nMinute: 0\n\nOutput: { 'triggerTime': '2026-06-15T08:00:00' }",
-            },
-          },
-          {
-            heading: "Step 2: Fetch Weather Data",
-            content: `1. Add 'HTTP Request' node after Schedule\n2. Method: GET\n3. URL: https://wttr.in/Bengaluru?format=j1\n   (This is a free weather API, no key needed!)\n4. Click 'Test step'\n\nYou'll see JSON weather data appear in the output panel. Look for 'temp_C' field!`,
-            example: {
-              title: "Weather API response",
-              text: "{\n  'current_condition': [{\n    'temp_C': '32',\n    'weatherDesc': [{ 'value': 'Partly cloudy' }]\n  }]\n}",
-            },
-          },
-          {
-            heading: "Step 3: Add IF Decision",
-            content: `1. Add 'IF' node\n2. Condition:\n   • Value 1: {{ $json.current_condition[0].temp_C }}\n   • Operation: Greater Than\n   • Value 2: 35\n\nNow run it! You'll see data flow to either TRUE or FALSE output based on today's temperature.`,
-            example: {
-              title: "IF result",
-              text: "If temp is 38°C → data goes to TRUE branch\nIf temp is 30°C → data goes to FALSE branch\n\nThe IF node is the decision-maker of your workflow!",
-            },
-          },
-          {
-            heading: "Step 4: Connect Email Nodes",
-            content: `For each branch (TRUE and FALSE), add a Gmail or SMTP node:\n\nTRUE branch email:\n• Subject: '🔥 Stay Hydrated! It's {{ $json.current_condition[0].temp_C }}°C today'\n• Body: 'Very hot day! Drink plenty of water and avoid going out midday.'\n\nFALSE branch email:\n• Subject: '☀️ Morning Briefing - {{ $json.current_condition[0].temp_C }}°C'\n• Body: 'Good morning! Weather is pleasant today. Have a great day!'\n\nActivate the workflow and you're done! ✅`,
-            example: {
-              title: "Congrats!",
-              text: "You just built your first real n8n automation! 🎉\n\nEvery morning at 8am, you'll get a smart weather-based email — completely automated!",
-            },
-          },
-        ],
-      },
-      {
-        id: 6,
-        emoji: "🔗",
-        title: "Webhooks",
-        subtitle: "Let other apps trigger your workflows",
-        sections: [
-          {
-            heading: "What is a Webhook?",
-            content: `A Webhook is a special URL that n8n gives you. When something sends data TO that URL, your workflow starts!\n\nThink of it like a doorbell:\n• The webhook URL is your doorbell button\n• When someone presses it (sends data), you're notified\n• Your workflow then runs automatically`,
-            example: {
-              title: "Webhook use cases",
-              text: "• Stripe payment received → webhook → update your database\n• GitHub code pushed → webhook → run tests\n• Form submitted on your website → webhook → save to CRM\n• Shopify new order → webhook → send to warehouse",
-            },
-          },
-          {
-            heading: "Setting Up a Webhook in n8n",
-            content: `1. Add a 'Webhook' node as your trigger\n2. Choose method: POST (most common)\n3. n8n gives you a URL like:\n   https://your-n8n.com/webhook/abc123\n4. Copy that URL\n5. Paste it into whatever app you want to connect\n6. Now when that app sends data, your workflow runs!`,
-            example: {
-              title: "Webhook flow",
-              text: "Website Form → submits to webhook URL\n    ↓\nn8n receives: { name: 'Pratyush', email: 'p@mail.com', message: 'Hello!' }\n    ↓\nWorkflow processes → sends email, saves to sheet, etc.",
-            },
-          },
-          {
-            heading: "Webhook vs Schedule — When to Use Which?",
-            content: `Use SCHEDULE when:\n• You need to do something at regular intervals\n• Examples: daily report, hourly sync, weekly backup\n\nUse WEBHOOK when:\n• You need to react to something happening NOW\n• Examples: new order, form submission, payment received\n\nThe key difference: Schedule = time-based, Webhook = event-based`,
-            example: {
-              title: "Decision guide",
-              text: "'Send daily sales report' → Schedule Trigger\n'Process new order instantly' → Webhook Trigger\n'Check for new emails every 5 min' → Schedule Trigger\n'React to GitHub push' → Webhook Trigger",
-            },
-          },
-        ],
-      },
-      {
-        id: 7,
-        emoji: "🛡️",
-        title: "Error Handling",
-        subtitle: "What to do when things go wrong",
-        sections: [
-          {
-            heading: "Why Errors Happen",
-            content: `Automations can fail because:\n• API is down or slow\n• Data format changed\n• API rate limit hit\n• Wrong credentials\n• Network timeout\n\nWithout error handling, your whole workflow just STOPS and you might not even know!`,
-            example: {
-              title: "Real problem",
-              text: "Your workflow sends 1000 emails. On email #450, the email server rejects one due to invalid address. Without error handling → remaining 550 emails never send!",
-            },
-          },
-          {
-            heading: "Try/Catch with Error Trigger",
-            content: `n8n has a built-in 'Error Trigger' node. Add it as a separate workflow that runs whenever your main workflow fails.\n\nSteps:\n1. Create a second workflow\n2. Add 'Error Trigger' as the first node\n3. Add notification (Slack/Email): 'Workflow X failed! Error: {{ $json.error.message }}'\n4. In your main workflow settings → link this error workflow`,
-            example: {
-              title: "Error notification",
-              text: "Error Trigger → Slack message:\n'🚨 ALERT: Workflow 'Daily Sales Report' failed!\nError: Cannot connect to database\nTime: {{ $now }}\nPlease check immediately!'",
-            },
-          },
-          {
-            heading: "Continue on Error",
-            content: `For individual nodes, you can enable 'Continue on Error'. This means even if THIS node fails, the workflow keeps going.\n\nUseful for:\n• Sending to multiple channels (if Slack fails, still send email)\n• Processing bulk items (if one fails, process the rest)\n\nFind this in: Node Settings → 'On Error' → 'Continue'`,
-            example: {
-              title: "Continue example",
-              text: "Sending 100 emails with 'Continue on Error' ON:\n• Email 1-49: Success ✅\n• Email 50: Failed (bad address) — logs error, continues\n• Email 51-100: Success ✅\n\nAll 99 valid emails still delivered!",
-            },
-          },
-        ],
-      },
-      {
-        id: 8,
-        emoji: "🚀",
-        title: "Real Project Ideas",
-        subtitle: "Practice with these beginner automations",
-        sections: [
-          {
-            heading: "Project 1: Lead Capture System",
-            content: `Build: Google Form → Google Sheets → Email notification\n\nSteps:\n1. Google Form Trigger (when form submitted)\n2. Google Sheets node → append row with form data\n3. Gmail node → send welcome email to the person\n4. Gmail node → notify yourself about new lead\n\nDifficulty: ⭐ Beginner`,
-            example: {
-              title: "Use case",
-              text: "Perfect for: collecting freelance inquiries, event registrations, newsletter signups. Every submission automatically logged AND both parties notified!",
-            },
-          },
-          {
-            heading: "Project 2: Daily News Digest",
-            content: `Build: Schedule → RSS Feed → Filter → Email\n\nSteps:\n1. Schedule Trigger (every morning 7am)\n2. RSS Feed node → fetch tech news headlines\n3. IF node → only keep articles with 'AI' in title\n4. Gmail node → send digest email with filtered headlines\n\nDifficulty: ⭐⭐ Beginner+`,
-            example: {
-              title: "Output",
-              text: "Every morning you get a personalized email with only the AI news articles from TechCrunch — automatically filtered and delivered!",
-            },
-          },
-          {
-            heading: "Project 3: Social Media Monitor",
-            content: `Build: Schedule → Twitter/Reddit Search → IF → Slack Alert\n\nSteps:\n1. Schedule Trigger (every 30 min)\n2. HTTP Request → search Reddit API for your brand name\n3. IF node → sentiment analysis (contains negative words?)\n4. Slack node → alert your team about negative mentions\n\nDifficulty: ⭐⭐⭐ Intermediate`,
-            example: {
-              title: "Business value",
-              text: "Never miss when someone mentions your product negatively online! Catch PR issues before they escalate. This kind of tool costs ₹10,000+/month as a service — you built it free!",
-            },
-          },
-          {
-            heading: "Your Learning Roadmap",
-            content: `Week 1: Install n8n, understand interface, build weather alert workflow\nWeek 2: Connect Google Sheets + Gmail, build lead capture\nWeek 3: Learn Webhooks, build form automation\nWeek 4: Try HTTP Request with a public API\nWeek 5: Add IF nodes and branching logic\nWeek 6: Build a complete project combining all skills\n\nThen explore: Sub-workflows, custom functions, databases, AI nodes!`,
-            example: {
-              title: "Pro tip",
-              text: "The n8n community (community.n8n.io) has 1000s of free workflow templates. Start by importing one and studying HOW it's built — best way to learn!",
-            },
-          },
-        ],
-      },
-    ];
+            {
+                question: "Instead of clicking through the GCP console 50 times, you want to write a blueprint that can build or destroy your entire cloud architecture in minutes. Which tool do you use?",
+                options: [
+                    { text: "gcloud CLI", correct: false },
+                    { text: "Terraform", correct: true },
+                    { text: "Cloud Shell", correct: false }
+                ],
+                explanation: "Terraform is the industry standard for Infrastructure as Code (IaC). It acts as a blueprint to automate the massive deployment and teardown of cloud resources."
+            }
+        ];
 
-    // Reactive State Configuration Tracking
-    let activeChapter = 0;
-    let activeSection = 0;
-    let examplesVisibilityState = {};
+        let currentChallengeIndex = 0; let globalXP = 0;
 
-    const totalSectionsCount = chapters.reduce((total, ch) => total + ch.sections.length, 0);
+        function toggleAccordion(id) {
+            const el = document.getElementById(id); const icon = document.getElementById(id + '-icon');
+            const isHidden = el.classList.contains('hidden');
+            ['tools-content', 'compute-content', 'net-content', 'ops-content'].forEach(cId => {
+                document.getElementById(cId).classList.add('hidden');
+                document.getElementById(cId + '-icon').style.transform = 'rotate(0deg)';
+            });
+            if (isHidden) { el.classList.remove('hidden'); icon.style.transform = 'rotate(180deg)'; updateProgress(15); }
+        }
 
-    // Initializer Setup Function
-    function init() {
-      renderSidebar();
-      updateView();
-      
-      // Navigation Events Controls Wiring
-      document.getElementById('prevBtn').addEventListener('click', goPrev);
-      document.getElementById('nextBtn').addEventListener('click', goNext);
-      document.getElementById('exampleToggleBtn').addEventListener('click', toggleExample);
+        function switchTab(tab) {
+            const syllabusTab = document.getElementById('tab-syllabus'); const simulatorTab = document.getElementById('tab-simulator');
+            const btnSyllabus = document.getElementById('tab-btn-syllabus'); const btnSimulator = document.getElementById('tab-btn-simulator');
+            if(tab === 'syllabus') {
+                syllabusTab.classList.remove('hidden'); simulatorTab.classList.add('hidden');
+                btnSyllabus.className = "flex-1 py-2 text-xs font-medium rounded-lg transition-all duration-200 bg-emerald-600 text-white shadow";
+                btnSimulator.className = "flex-1 py-2 text-xs font-medium rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200";
+            } else {
+                syllabusTab.classList.add('hidden'); simulatorTab.classList.remove('hidden');
+                btnSimulator.className = "flex-1 py-2 text-xs font-medium rounded-lg transition-all duration-200 bg-emerald-600 text-white shadow";
+                btnSyllabus.className = "flex-1 py-2 text-xs font-medium rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200";
+                loadChallenge();
+            }
+        }
 
-      // Mobile Menu Trigger Bindings
-      const menuToggleBtn = document.getElementById('menuToggleBtn');
-      const sidebar = document.querySelector('.sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
+        function loadChallenge() {
+            const chal = challenges[currentChallengeIndex];
+            document.getElementById('challenge-number').innerText = `${currentChallengeIndex + 1} / ${challenges.length}`;
+            document.getElementById('challenge-question').innerText = chal.question;
+            document.getElementById('challenge-explanation').classList.add('hidden');
+            document.getElementById('flow-pulse').classList.add('hidden');
+            document.getElementById('viz-target').className = "w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center mb-1 text-xs mx-auto border border-slate-800 transition-colors duration-300";
+            
+            const optionsContainer = document.getElementById('challenge-options'); optionsContainer.innerHTML = '';
+            chal.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3 text-xs bg-slate-900 border border-slate-800 rounded-xl hover:bg-slate-800/60 transition-all flex items-center justify-between group active:scale-[0.99]";
+                btn.innerHTML = `<span>${opt.text}</span> <i class="fa-regular fa-circle text-slate-600 group-hover:text-slate-400"></i>`;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
 
-      function toggleSidebarMenu() {
-        sidebar.classList.toggle('open');
-        overlay.classList.toggle('open');
-      }
+        function checkAnswer(selectedIdx, buttonElement) {
+            const chal = challenges[currentChallengeIndex];
+            const buttons = document.getElementById('challenge-options').getElementsByTagName('button');
+            for (let b of buttons) { b.disabled = true; }
 
-      menuToggleBtn.addEventListener('click', toggleSidebarMenu);
-      overlay.addEventListener('click', toggleSidebarMenu);
-    }
+            // Trigger Animation
+            const pulse = document.getElementById('flow-pulse');
+            pulse.classList.remove('hidden'); pulse.style.left = '0%';
+            
+            let pos = 0;
+            const interval = setInterval(() => {
+                if (pos >= 100) {
+                    clearInterval(interval);
+                    if (chal.options[selectedIdx].correct) {
+                        buttonElement.className = "w-full text-left p-3 text-xs bg-emerald-950/40 border border-emerald-800 rounded-xl text-emerald-300 font-medium flex items-center justify-between";
+                        buttonElement.innerHTML += `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                        document.getElementById('viz-target').className = "w-8 h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center mb-1 text-xs mx-auto border border-emerald-500 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.2)] animate-pulse";
+                        globalXP += 100; document.getElementById('score-badge').innerText = `XP: ${globalXP}`;
+                    } else {
+                        buttonElement.className = "w-full text-left p-3 text-xs bg-rose-950/40 border border-rose-800 rounded-xl text-rose-300 flex items-center justify-between";
+                        buttonElement.innerHTML += `<i class="fa-solid fa-circle-xmark text-rose-400"></i>`;
+                        document.getElementById('viz-target').className = "w-8 h-8 rounded-xl bg-rose-500/10 flex items-center justify-center mb-1 text-xs mx-auto border border-rose-900/50 text-rose-400";
+                    }
+                    const expBox = document.getElementById('challenge-explanation');
+                    expBox.innerText = chal.explanation; expBox.classList.remove('hidden');
 
-    // Navigation Step Event Logic
-    function goPrev() {
-      if (activeSection > 0) {
-        activeSection--;
-      } else if (activeChapter > 0) {
-        activeChapter--;
-        activeSection = chapters[activeChapter].sections.length - 1;
-      }
-      updateView();
-      scrollToTop();
-    }
+                    setTimeout(() => {
+                        currentChallengeIndex = (currentChallengeIndex + 1) % challenges.length;
+                        if(chal.options[selectedIdx].correct) { loadChallenge(); }
+                        else { for (let b of buttons) { b.disabled = false; } }
+                    }, 4500);
+                } else { pos += 5; pulse.style.left = pos + '%'; }
+            }, 20);
+        }
 
-    function goNext() {
-      const activeChapterData = chapters[activeChapter];
-      if (activeSection < activeChapterData.sections.length - 1) {
-        activeSection++;
-      } else if (activeChapter < chapters.length - 1) {
-        activeChapter++;
-        activeSection = 0;
-      }
-      updateView();
-      scrollToTop();
-    }
-
-    function toggleExample() {
-      const stateKey = `${activeChapter}-${activeSection}`;
-      examplesVisibilityState[stateKey] = !examplesVisibilityState[stateKey];
-      
-      const arrow = document.getElementById('exampleArrow');
-      const content = document.getElementById('exampleContent');
-      
-      if (examplesVisibilityState[stateKey]) {
-        arrow.classList.add('open');
-        content.classList.add('open');
-      } else {
-        arrow.classList.remove('open');
-        content.classList.remove('open');
-      }
-    }
-
-    function scrollToTop() {
-      document.getElementById('contentArea').scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // DOM Component Renderers
-    function renderSidebar() {
-      const container = document.getElementById('sidebarContainer');
-      container.innerHTML = '';
-
-      chapters.forEach((ch, ci) => {
-        const chapterBlock = document.createElement('div');
-        
-        const chBtn = document.createElement('button');
-        chBtn.className = `chapter-btn ${activeChapter === ci ? 'active' : ''}`;
-        chBtn.onclick = () => {
-          activeChapter = ci;
-          activeSection = 0;
-          updateView();
-          closeSidebarOnMobile();
-        };
-
-        chBtn.innerHTML = `
-          <div class="chapter-emoji">${ch.emoji}</div>
-          <div class="chapter-text">Ch ${ch.id}: ${ch.title}</div>
-        `;
-        chapterBlock.appendChild(chBtn);
-
-        const secLinksContainer = document.createElement('div');
-        secLinksContainer.className = `section-links-container ${activeChapter === ci ? 'active' : ''}`;
-
-        ch.sections.forEach((sec, si) => {
-          const secBtn = document.createElement('button');
-          secBtn.className = `sidebar-section-btn ${activeChapter === ci && activeSection === si ? 'active' : ''}`;
-          secBtn.onclick = (e) => {
-            e.stopPropagation();
-            activeChapter = ci;
-            activeSection = si;
-            updateView();
-            closeSidebarOnMobile();
-          };
-
-          const labelText = sec.heading.length > 28 ? sec.heading.slice(0, 28) + "…" : sec.heading;
-          secBtn.innerHTML = `<div class="sidebar-section-text">${si + 1}. ${labelText}</div>`;
-          secLinksContainer.appendChild(secBtn);
-        });
-
-        chapterBlock.appendChild(secLinksContainer);
-        container.appendChild(chapterBlock);
-      });
-    }
-
-    function renderSectionPills(chapterData) {
-      const pillBox = document.getElementById('pillBox');
-      pillBox.innerHTML = '';
-
-      chapterData.sections.forEach((sec, si) => {
-        const pill = document.createElement('button');
-        pill.className = `pill-btn ${activeSection === si ? 'active' : ''}`;
-        pill.onclick = () => {
-          activeSection = si;
-          updateView();
-        };
-
-        const shortText = sec.heading.split(" ").slice(0, 3).join(" ") + "…";
-        pill.innerText = `${si + 1}. ${shortText}`;
-        pillBox.appendChild(pill);
-      });
-
-      // Smooth horizontal scroll lock mapping focus context center matching parameter
-      const activePill = pillBox.children[activeSection];
-      if (activePill) {
-        pillBox.scrollTo({
-          left: activePill.offsetLeft - pillBox.offsetWidth / 2 + activePill.offsetWidth / 2,
-          behavior: 'smooth'
-        });
-      }
-    }
-
-    function closeSidebarOnMobile() {
-      document.querySelector('.sidebar').classList.remove('open');
-      document.getElementById('sidebarOverlay').classList.remove('open');
-    }
-
-    // Universal Component State Synchronization View Engine
-    function updateView() {
-      const chapterData = chapters[activeChapter];
-      const sectionData = chapterData.sections[activeSection];
-      const stateKey = `${activeChapter}-${activeSection}`;
-
-      renderSidebar();
-      renderSectionPills(chapterData);
-
-      // Map dynamic values safely into layout text containers
-      document.getElementById('chapterBadge').innerText = `CHAPTER ${chapterData.id}`;
-      document.getElementById('chapterSubtitle').innerText = chapterData.subtitle;
-      document.getElementById('mainTitle').innerText = `${chapterData.emoji} ${chapterData.title}`;
-      
-      document.getElementById('contentHeading').innerText = `📌 ${sectionData.heading}`;
-      document.getElementById('contentBody').innerText = sectionData.content;
-      
-      document.getElementById('exampleTitle').innerText = `💡 ${sectionData.example.title}`;
-      document.getElementById('examplePre').innerText = sectionData.example.text;
-
-      // Handle custom micro accordion configuration layout behaviors
-      const arrow = document.getElementById('exampleArrow');
-      const content = document.getElementById('exampleContent');
-      if (examplesVisibilityState[stateKey]) {
-        arrow.classList.add('open');
-        content.classList.add('open');
-      } else {
-        arrow.classList.remove('open');
-        content.classList.remove('open');
-      }
-
-      // Re-calculate layout progress parameters tracking values
-      const completedSectionsCount = chapters.slice(0, activeChapter).reduce((sum, c) => sum + c.sections.length, 0) + activeSection;
-      const calculatedPercentage = Math.round((completedSectionsCount / totalSectionsCount) * 100);
-      
-      document.getElementById('progressText').innerText = `${calculatedPercentage}% done`;
-      document.getElementById('progressBar').style.width = `${calculatedPercentage}%`;
-
-      // Update Pagination Configurations
-      const isFirst = activeChapter === 0 && activeSection === 0;
-      const isLast = activeChapter === chapters.length - 1 && activeSection === chapterData.sections.length - 1;
-
-      document.getElementById('prevBtn').disabled = isFirst;
-      document.getElementById('navIndicator').innerText = `${activeSection + 1} / ${chapterData.sections.length}`;
-      
-      const nextBtn = document.getElementById('nextBtn');
-      if (isLast) {
-        nextBtn.innerText = "Complete! 🎉";
-        nextBtn.disabled = true;
-        document.getElementById('completionBanner').style.display = 'block';
-      } else {
-        nextBtn.innerText = "Next →";
-        nextBtn.disabled = false;
-        document.getElementById('completionBanner').style.display = 'none';
-      }
-    }
-
-    window.onload = init;
-  </script>
+        let currentProgress = 0;
+        function updateProgress(amt) { currentProgress = Math.min(currentProgress + amt, 100); document.getElementById('global-progress').style.width = currentProgress + '%'; }
+    </script>
 </body>
 </html>
+
+```
